@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aamir Cafe - Order</title>
+<style>
+:root{color-scheme:light;--m:#0d4f73;--bg:#faf3f5;--card:#fff;--t:#24131a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:20px/1.4 system-ui,Arial,sans-serif;padding-bottom:24px}
+header{background:#0d4f73;color:#fff;text-align:center;padding:20px}
+h1{margin:0;font-size:28px}
+main{max-width:480px;margin:auto;padding:14px}
+.item,.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.item{display:flex;align-items:center;gap:10px}
+.item div{flex:1}
+.item button{width:52px;height:52px;font-size:28px;border:2px solid #0d4f73;border-radius:10px;background:#fff;color:#0d4f73}
+.item b.q{min-width:28px;text-align:center}
+select{width:100%;font-size:20px;padding:12px;margin-top:6px}
+#total{font-size:30px;font-weight:800;margin:12px 0}
+#send{width:100%;padding:18px;font:700 22px system-ui;border:0;border-radius:12px;background:#0d4f73;color:#fff}
+#send:disabled{opacity:.5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170c11;--card:#2a1720;--t:#faf3f5}}
+</style>
+</head>
+<body>
+<header><h1>Aamir Cafe Restaurant</h1>Near Cantt Market, Bannu<br>Namak Mandi Cuisine (Demo)</header>
+<main>
+  <div id="menu"></div>
+  <div class="box">
+    <label for="table">Table Number</label>
+    <select id="table"></select>
+    <div id="total"></div>
+    <button id="send">Send Order on WhatsApp</button>
+  </div>
+</main>
+<script>
+// Apna WhatsApp number yahan likhein, jaise 923001234567
+const NUMBER = '';
+const menu = [['Mutton Peshawari Karahi - Full', 2300], ['Mutton Peshawari Karahi - Half', 1200], ['Mutton Shinwari Karahi - Full', 2300], ['Mutton Shinwari Karahi - Half', 1200], ['Mutton Namkin Karahi - Full', 2300], ['Mutton Namkin Karahi - Half', 1200], ['Mutton Dam Pukht', 2400], ['Mutton Tikka', 2300], ['Mutton Ribs - Half', 1200], ['Mutton Lamb Leg (per Kg)', 2300], ['Mutton White Karahi - Full', 2300], ['Mutton White Karahi - Half', 1200], ['Chicken Badami', 1200], ['Chicken Shinwari', 1100], ['Chargha', 1000], ['Pata Tikka', 400], ['Steam Dumba (per Kg)', 2400], ['Mutton Kaddi Kabab (per Kg)', 2400]];
+const qty = menu.map(() => 0);
+const $ = id => document.getElementById(id);
+for (let i = 1; i <= 10; i++) $('table').add(new Option('Table ' + i, i));
+const t = Number(new URLSearchParams(location.search).get('t'));
+if (t >= 1 && t <= 10) $('table').value = t;
+
+const total = () => menu.reduce((s, m, i) => s + m[1] * qty[i], 0);
+function update() {
+  $('total').textContent = 'Total: Rs ' + total();
+  $('send').disabled = !total();
+}
+menu.forEach(([name, price], i) => {
+  const row = document.createElement('div');
+  row.className = 'item';
+  row.innerHTML = `<div><b>${name}</b><br>Rs ${price}</div><button aria-label="Remove ${name}">−</button><b class="q">0</b><button aria-label="Add ${name}">+</button>`;
+  const [less, more] = row.querySelectorAll('button');
+  const set = n => { qty[i] = Math.max(0, n); row.querySelector('.q').textContent = qty[i]; update(); };
+  less.onclick = () => set(qty[i] - 1);
+  more.onclick = () => set(qty[i] + 1);
+  $('menu').append(row);
+});
+$('send').onclick = () => {
+  const lines = menu.map((m, i) => qty[i] ? `${m[0]} x${qty[i]} = Rs ${m[1] * qty[i]}` : '').filter(Boolean);
+  const msg = ['New Order - Table ' + $('table').value, ...lines, 'Total: Rs ' + total()].join('\n');
+  location.href = 'https://wa.me/' + NUMBER + '?text=' + encodeURIComponent(msg);
+};
+update();
+</script>
+</body>
+</html>
